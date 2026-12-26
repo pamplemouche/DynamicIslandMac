@@ -1,0 +1,32 @@
+name: DynamicIslandMac
+options:
+  bundleIdPrefix: com.pamplemouche
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
+targets:
+  DynamicIslandMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: DynamicIslandMac
+    info:
+      path: DynamicIslandMac/Info.plist
+      properties:
+        CFBundleDisplayName: Peninsula
+        LSUIElement: true
+        NSAppleEventsUsageDescription: "Contrôler Music et Spotify depuis la Dynamic Island."
+        NSCalendarsUsageDescription: "Afficher le prochain événement dans Peninsula."
+        NSBluetoothAlwaysUsageDescription: "Afficher la connexion des accessoires Bluetooth dans Peninsula."
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pamplemouche.DynamicIslandMac
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""

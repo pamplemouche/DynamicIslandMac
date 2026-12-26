@@ -1,0 +1,28 @@
+name: Build DynamicIslandMac
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build unsigned
+        run: |
+          xcodebuild -project DynamicIslandMac.xcodeproj \
+            -scheme DynamicIslandMac -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Zip app
+        run: |
+          cd build/Build/Products/Release
+          ditto -c -k --keepParent DynamicIslandMac.app DynamicIslandMac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DynamicIslandMac
+          path: build/Build/Products/Release/DynamicIslandMac.zip

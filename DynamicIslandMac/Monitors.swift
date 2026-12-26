@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import CoreAudio
 import EventKit
 import Foundation
@@ -85,7 +86,7 @@ final class MusicMonitor: ObservableObject {
             end if
         end tell
         """
-        if let data = runScript(script)?.dataValue, !data.isEmpty {
+        if let data = runScript(script)?.data, !data.isEmpty {
             artwork = NSImage(data: data)
         } else {
             artwork = nil
@@ -111,7 +112,7 @@ final class MusicMonitor: ObservableObject {
         if key != lastTrackKey {
             lastTrackKey = key
             artwork = nil
-            if parts.count == 4, let url = URL(string: parts[3]) {
+            if parts.count > 3, let url = URL(string: parts[3]) {
                 Task { [weak self] in
                     if let (data, _) = try? await URLSession.shared.data(from: url) {
                         self?.artwork = NSImage(data: data)
@@ -276,7 +277,7 @@ final class TimerEngine: ObservableObject {
     }
 
     private func finished() {
-        NSSound(named: "Glass")?.play()
+        NSSound(named: NSSound.Name("Glass"))?.play()
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }

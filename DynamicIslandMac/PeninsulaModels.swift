@@ -21,11 +21,11 @@ enum PeninsulaGeometry {
     static let squareAlertSize = CGSize(width: 160, height: 160)
 }
 
-enum PeninsulaPresentation: Equatable {
+enum PeninsulaPresentation: Equatable, Sendable {
     case idle, compact, minimal, expanded, alert
 }
 
-enum ActivityKind: String, CaseIterable, Identifiable {
+enum ActivityKind: String, CaseIterable, Identifiable, Sendable {
     case music, call, timer, stopwatch, navigation, recording, voiceMemo
     case sportsScore, delivery, flight, fitness, download, calendar, shelf
 
@@ -70,7 +70,7 @@ enum ActivityKind: String, CaseIterable, Identifiable {
 
 /// Modèle unique et extensible : les moniteurs réels et les démos du menu
 /// debug produisent le même type, le rendu ne connaît pas leur origine.
-struct PeninsulaActivity: Identifiable, Equatable {
+struct PeninsulaActivity: Identifiable, Equatable, Sendable {
     var id: String
     var kind: ActivityKind
     var title: String
@@ -88,7 +88,7 @@ struct PeninsulaActivity: Identifiable, Equatable {
     var symbol: String { leadingSymbol ?? kind.defaultSymbol }
 }
 
-enum ActivityAccent: String, Equatable {
+enum ActivityAccent: String, Equatable, Sendable {
     case white, green, orange, red, blue, purple, yellow
     var color: Color {
         switch self {
@@ -103,7 +103,7 @@ enum ActivityAccent: String, Equatable {
     }
 }
 
-enum AlertKind: String, CaseIterable, Identifiable {
+enum AlertKind: String, CaseIterable, Identifiable, Sendable {
     case charging, lowBattery, touchID, touchIDFailure, applePay
     case silent, ringer, bluetooth, focus, airDrop, lock, unlock, watchUnlock
     case volume, brightness, keyboardBrightness, shortcut
@@ -140,7 +140,7 @@ enum AlertKind: String, CaseIterable, Identifiable {
     }
 }
 
-struct PeninsulaAlert: Identifiable, Equatable {
+struct PeninsulaAlert: Identifiable, Equatable, Sendable {
     var id = UUID()
     var kind: AlertKind
     var title: String

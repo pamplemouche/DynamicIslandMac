@@ -13,9 +13,9 @@ enum IslandMode: String, CaseIterable {
     }
 }
 
-enum HUDKind { case volume, brightness, battery, keyboardBrightness }
+enum HUDKind: Sendable { case volume, brightness, battery, keyboardBrightness }
 
-struct HUDState: Equatable {
+struct HUDState: Equatable, Sendable {
     var kind: HUDKind
     var value: Double // 0...1
     var muted: Bool = false
@@ -30,6 +30,11 @@ final class AppState: ObservableObject {
         didSet { UserDefaults.standard.set(keylineEnabled, forKey: "keyline") }
     }
     @Published var expanded = false
+    /// Alias historique du build #1 (NotchView/isExpanded).
+    var isExpanded: Bool {
+        get { expanded }
+        set { expanded = newValue }
+    }
     @Published var pinned = false
     @Published var hud: HUDState?
     @Published var alert: PeninsulaAlert?
@@ -54,6 +59,7 @@ final class AppState: ObservableObject {
     private var hudTask: Task<Void, Never>?
     private var alertTask: Task<Void, Never>?
     private var cancellables: Set<AnyCancellable> = []
+    private var lockObservers: [NSObjectProtocol] = []
 
     init() {
         // Pilule par défaut pour Noam, même sur un Mac à encoche détectée.
@@ -233,22 +239,23 @@ final class AppState: ObservableObject {
     }
 
     private func observeLockState() {
+        guard lockObservers.isEmpty else { return }
         let center = DistributedNotificationCenter.default()
-        center.addObserver(forName: Notification.Name("com.apple.screenIsLocked"),
+        lockObservers.append(center.addObserver(forName: Notification.Name("com.apple.screenIsLocked"),
                            object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 self?.showAlert(PeninsulaAlert(kind: .lock, title: "Verrouillé",
                                                symbol: "lock.fill"))
             }
-        }
-        center.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"),
+        })
+        lockObservers.append(center.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"),
                            object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 self?.showAlert(PeninsulaAlert(kind: .unlock, title: "Déverrouillé",
                                                symbol: "lock.open.fill",
                                                accent: .green))
             }
-        }
+        })
     }
 
     func showHUD(_ newHUD: HUDState) {

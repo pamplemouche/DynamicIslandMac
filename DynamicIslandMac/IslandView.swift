@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 /// Rendu Peninsula : fond noir pur #000000, SF Rounded, keyline optionnel.
 /// États idle / compact / minimal / expanded / alert selon la spec.
+@MainActor
 struct IslandView: View {
     @ObservedObject var state: AppState
     @State private var dropTargeted = false

@@ -18,11 +18,21 @@ jobs:
             -scheme DynamicIslandMac -configuration Release \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-      - name: Zip app
+      - name: Ad-hoc sign app
         run: |
-          cd build/Build/Products/Release
-          ditto -c -k --keepParent DynamicIslandMac.app DynamicIslandMac.zip
+          APP=build/Build/Products/Release/DynamicIslandMac.app
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+      - name: Create DMG
+        run: |
+          APP=build/Build/Products/Release/DynamicIslandMac.app
+          STAGING=$(mktemp -d)
+          cp -R "$APP" "$STAGING/"
+          ln -s /Applications "$STAGING/Applications"
+          hdiutil create -volname DynamicIslandMac \
+            -srcfolder "$STAGING" -ov -format UDZO \
+            build/Build/Products/Release/DynamicIslandMac.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: DynamicIslandMac
-          path: build/Build/Products/Release/DynamicIslandMac.zip
+          path: build/Build/Products/Release/DynamicIslandMac.dmg
